@@ -126,7 +126,7 @@ def error_card(title: str, message: str) -> dbc.Card:
 def empty_state(message: str) -> html.Div:
     return html.Div(
         [
-            html.Div("—", style={"fontSize": "32px", "color": GREY_LIGHT, "marginBottom": "8px"}),
+            html.Div("n/a", style={"fontSize": "32px", "color": GREY_LIGHT, "marginBottom": "8px"}),
             html.P(message, style={"fontSize": "14px", "color": TEXT_SEC, "margin": "0"}),
         ],
         style={
