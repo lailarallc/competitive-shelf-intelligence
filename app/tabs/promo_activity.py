@@ -108,7 +108,7 @@ def _build_summary(df: pd.DataFrame) -> dag.AgGrid:
     display_df = df.copy()
     display_df.columns = ["Brand", "Retailer", "Promo Events", "Avg Depth (%)"]
     display_df["Avg Depth (%)"] = display_df["Avg Depth (%)"].apply(
-        lambda v: f"{v:.1f}%" if pd.notna(v) else "—"
+        lambda v: f"{v:.1f}%" if pd.notna(v) else "n/a"
     )
     return dag.AgGrid(
         rowData=display_df.to_dict("records"),
