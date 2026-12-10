@@ -65,7 +65,7 @@ def create_layout() -> html.Div:
                                 "Every day a competitor undercuts your price per ounce, "
                                 "runs a promo you never saw, or your item sits out of "
                                 "stock, money moves off your shelf. This tool watches "
-                                "the shelf for you — price position, promo activity, "
+                                "the shelf for you: price position, promo activity, "
                                 "out-of-stocks, assortment gaps, and review momentum, "
                                 "scraped on a schedule and ranked by what to act on.",
                                 style={
