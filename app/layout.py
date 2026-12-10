@@ -110,7 +110,10 @@ def create_layout() -> html.Div:
                         ],
                         style={
                             "display": "flex",
-                            "gap": "24px",
+                            # Wrap onto a second row on a phone, so the last
+                            # tab never pushes the page wider than the screen.
+                            "flexWrap": "wrap",
+                            "gap": "0 24px",
                             "borderBottom": f"1px solid {GREY_LIGHT}",
                             "padding": "0",
                             "backgroundColor": CANVAS,
