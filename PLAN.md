@@ -110,6 +110,31 @@ Code review complete. Three confirmed P1 bugs to fix, five P2 issues, plus maint
 
 ---
 
+## Arc — Improvement pass (2026-12-16)
+
+**Goal:** Improvement pass: fix the two critical findings left open by the 2026-09-23 audit and bring the workflow files current.
+
+**Why this arc, why now:** Scheduled /improve batch on 2026-12-16 (review was due 2026-12-22). No owner interview (batch run); open items from the 2026-09-23 audit count as owner concerns. Audit found: the Walmart scraper still imports the deleted Google Shopping module; the five windowed dashboard queries raise into Dash callbacks on an empty DB; the copied client-mode.yml has a stale version comment and a repo-level secret hint; the vendored lailara-frame is v1.5.0 with the weight-200 Source Sans files; CI runs 10 of 138 tests.
+
+**Tasks:**
+- [x] Walmart scraper falls back to plain Playwright instead of importing the deleted `google_shopping` module; a failed camoufox launch stops the Playwright camoufox started before falling back
+- [x] Windowed dashboard queries call `_date_cutoff` inside their `try`, so an empty or unreachable DB renders empty states
+- [x] client-mode.yml: version comment matches the v0.2.2 pin; secret hint points at the org-level secret
+- [x] Tests for both code fixes (tests/scrapers/test_walmart.py, tests/test_data.py)
+- [x] DECISIONS: Walmart transport order superseded; HANDOFF entry for the August to December work gap
+
+**Out of scope:**
+- Re-vendoring lailara-frame v1.5.1 (fonts render at weight 200): vendored copies change only from their source repo; owner item
+- A CI job for the full suite: needs the full requirements install (camoufox, Playwright) on the runner and cannot be verified without pushing
+- Fixing `lailara_engagement` install URL (`MsShawnP/lailara-engagement`): works through GitHub's redirect; the fix belongs in engagement-template
+- Playwright driver leak when `BaseProductScraper.__enter__` fails after `sync_playwright().start()` (pre-existing, base.py)
+- Empty frames cached for an hour by `@cache.memoize` after a DB outage (pre-existing behaviour, now also reached on an empty DB)
+
+**Definition of done:**
+- `python -m pytest` passes with the two new Walmart tests and six data-layer tests; each fails on the pre-fix code
+- CI commands (drift gate, golden, brand gate, client-mode) pass unchanged
+- `grep -rn google_shopping src` finds nothing
+
 ## Improvement history
 
 ### 2026-05-28 — Improvement pass
@@ -128,6 +153,13 @@ Code review complete. Three confirmed P1 bugs to fix, five P2 issues, plus maint
 - **Top concerns:** The Walmart scraper imports src/scrapers/google_shopping.py, which was deleted, so any scrape without SCRAPERAPI_KEY and a working camoufox crashes with ModuleNotFoundError. ScraperAPI request errors embed the full request URL (including the api_key query param) in the exception text, which is logged and written to scrape_failures.error_message. Dashboard query functions raise ValueError on an empty or unreachable DB instead of rendering empty states, and HANDOFF.md has no entry since 2026-06-23 despite the August client-mode/CI work.
 - **Action taken:** Audit only — no fixes this session
 - **Next review:** 2026-12-22
+
+### 2026-12-16 — Improvement pass
+- **Trigger:** Scheduled review (/improve batch, due 2026-12-22)
+- **What was reviewed:** Workflow files, scrapers, dashboard data layer, tests, CI workflows, vendored assets, secrets in history (gitleaks), ce-code-review (6 reviewers)
+- **What was fixed:** Walmart scraper no longer imports the deleted Google Shopping module and cleans up camoufox's Playwright after a failed launch; windowed dashboard queries return empty states on an empty DB; client-mode.yml version comment and secret hint; 8 new tests; test conventions in tests/test_data.py
+- **Deferred:** lailara-frame re-vendor (owner, source repo); full-suite CI job; base.py Playwright leak on failed launch; hour-long caching of empty frames
+- **Next review:** 2027-01-13
 
 ## Later
 
