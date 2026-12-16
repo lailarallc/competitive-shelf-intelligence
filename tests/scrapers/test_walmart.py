@@ -198,3 +198,63 @@ def test_scraperapi_error_message_does_not_contain_api_key(scraper, monkeypatch)
     assert fake_key not in str(excinfo.value)
     assert excinfo.value.__cause__ is None
     assert excinfo.value.__suppress_context__ is True
+
+
+# ---------------------------------------------------------------------------
+# Transport fallback: no ScraperAPI key and no working camoufox
+# ---------------------------------------------------------------------------
+
+
+def _stub_playwright(monkeypatch):
+    """Replace the base Playwright enter/exit with recorders; no browser starts."""
+    from src.scrapers.base import BaseProductScraper
+
+    calls = []
+    monkeypatch.setattr(
+        BaseProductScraper, "__enter__", lambda self: calls.append("enter") or self
+    )
+    monkeypatch.setattr(
+        BaseProductScraper, "__exit__", lambda self, *a: calls.append("exit")
+    )
+    return calls
+
+
+def test_falls_back_to_playwright_when_no_key_and_no_camoufox(scraper, monkeypatch):
+    """The deleted Google Shopping module must never be imported."""
+    monkeypatch.delenv("SCRAPERAPI_KEY", raising=False)
+    monkeypatch.setattr("src.scrapers.walmart._camoufox_available", lambda: False)
+    calls = _stub_playwright(monkeypatch)
+
+    with scraper as s:
+        assert s is scraper
+        assert not hasattr(scraper, "_camoufox_browser")
+
+    assert calls == ["enter", "exit"]
+
+
+def test_falls_back_to_playwright_when_camoufox_launch_fails(scraper, monkeypatch):
+    """A failed camoufox launch must not leave __exit__ closing a context never entered."""
+    import sys
+    import types
+
+    class BrokenCamoufox:
+        def __init__(self, **kwargs):
+            pass
+
+        def __enter__(self):
+            raise RuntimeError("no Firefox binary")
+
+        def __exit__(self, *args):
+            raise AssertionError("__exit__ called on a camoufox that never entered")
+
+    fake_sync_api = types.ModuleType("camoufox.sync_api")
+    fake_sync_api.Camoufox = BrokenCamoufox
+    monkeypatch.setitem(sys.modules, "camoufox.sync_api", fake_sync_api)
+    monkeypatch.delenv("SCRAPERAPI_KEY", raising=False)
+    monkeypatch.setattr("src.scrapers.walmart._camoufox_available", lambda: True)
+    calls = _stub_playwright(monkeypatch)
+
+    with scraper:
+        assert not hasattr(scraper, "_camoufox_cm")
+
+    assert calls == ["enter", "exit"]
