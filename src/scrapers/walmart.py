@@ -82,8 +82,14 @@ class WalmartScraper(BaseProductScraper):
                 return self
             except Exception as exc:
                 logger.warning("camoufox launch failed (%s) — falling back to plain Playwright", exc)
-                # Drop the half-built context so __exit__ closes Playwright, not camoufox.
-                self.__dict__.pop("_camoufox_cm", None)
+                # Camoufox.__enter__ starts sync Playwright before launching Firefox, so a
+                # failed launch leaves it running; stop it, or the plain-Playwright start
+                # below raises. Then drop the context so __exit__ closes our Playwright.
+                try:
+                    self._camoufox_cm.__exit__(None, None, None)
+                except Exception:
+                    logger.warning("camoufox cleanup after failed launch also failed", exc_info=True)
+                del self._camoufox_cm
         # Neither ScraperAPI nor a working camoufox. The Google Shopping fallback was
         # deleted on 2026-05-28 (FAILURES.md: it returns a JS-only shell), so use plain
         # Playwright; a Walmart block then raises BlockDetectedError and stops the run.

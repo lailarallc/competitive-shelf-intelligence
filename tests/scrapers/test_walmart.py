@@ -222,6 +222,7 @@ def _stub_playwright(monkeypatch):
 def test_falls_back_to_playwright_when_no_key_and_no_camoufox(scraper, monkeypatch):
     """The deleted Google Shopping module must never be imported."""
     monkeypatch.delenv("SCRAPERAPI_KEY", raising=False)
+    # Pretend camoufox is absent, whatever this machine has installed.
     monkeypatch.setattr("src.scrapers.walmart._camoufox_available", lambda: False)
     calls = _stub_playwright(monkeypatch)
 
@@ -233,28 +234,37 @@ def test_falls_back_to_playwright_when_no_key_and_no_camoufox(scraper, monkeypat
 
 
 def test_falls_back_to_playwright_when_camoufox_launch_fails(scraper, monkeypatch):
-    """A failed camoufox launch must not leave __exit__ closing a context never entered."""
+    """Camoufox starts sync Playwright before launching Firefox. A failed launch must
+    stop it before the plain-Playwright fallback starts its own, and __exit__ must not
+    touch the camoufox context again."""
     import sys
     import types
 
+    calls = _stub_playwright(monkeypatch)
+
     class BrokenCamoufox:
+        """Models camoufox.sync_api.Camoufox: Playwright starts, then the launch fails."""
+
         def __init__(self, **kwargs):
             pass
 
         def __enter__(self):
+            calls.append("camoufox_playwright_start")
             raise RuntimeError("no Firefox binary")
 
         def __exit__(self, *args):
-            raise AssertionError("__exit__ called on a camoufox that never entered")
+            calls.append("camoufox_exit")
 
+    # Stub the camoufox module so no real Firefox is needed to simulate the failure.
     fake_sync_api = types.ModuleType("camoufox.sync_api")
     fake_sync_api.Camoufox = BrokenCamoufox
     monkeypatch.setitem(sys.modules, "camoufox.sync_api", fake_sync_api)
     monkeypatch.delenv("SCRAPERAPI_KEY", raising=False)
+    # Pretend camoufox is installed, so __enter__ takes the camoufox branch.
     monkeypatch.setattr("src.scrapers.walmart._camoufox_available", lambda: True)
-    calls = _stub_playwright(monkeypatch)
 
     with scraper:
         assert not hasattr(scraper, "_camoufox_cm")
+        assert not hasattr(scraper, "_camoufox_browser")
 
-    assert calls == ["enter", "exit"]
+    assert calls == ["camoufox_playwright_start", "camoufox_exit", "enter", "exit"]
