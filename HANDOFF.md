@@ -231,3 +231,29 @@ Part 3 — Bug fixes found during verification:
 **Next:** Demo is ready. No further work unless a client engages. When that happens: obtain ScraperAPI key, `flyctl secrets set SCRAPERAPI_KEY=...`, run `python scrape.py`, set up cron.
 
 ---
+
+---
+
+## 2026-12-16 — /improve batch pass (branch claude/improve-2026-12-16)
+
+**Started from:** Last entry 2026-06-23. Not logged here since then: August client-mode/CI work, the November invented-names change (DECISIONS 2026-11-16), the U19 canon bootstrap and the owner's live-rename scripts (PR #2 to #5 on main, last 2026-12-12). The 2026-09-23 audit's two critical findings were still open.
+
+**Did:**
+- Walmart scraper: no more import of the deleted `google_shopping` module; falls back to plain Playwright, and stops camoufox's Playwright after a failed launch (2 tests)
+- Dashboard: the five windowed queries return empty states on an empty or unreachable DB instead of raising (tests/test_data.py, 6 tests)
+- client-mode.yml: v0.2.2 comment, org-level secret hint
+- ce-code-review (6 reviewers): 1 P1 and 1 P2 on the camoufox cleanup, fixed; 2 P3 test-convention items, fixed
+- PLAN arc and history, DECISIONS (transport order superseded, safe defaults), FAILURES entry
+
+**State:** 128 passed, 10 skipped (CSI_TEST_DATABASE_URL not set). CI commands green. Local commits only, not pushed.
+- Branch: `claude/improve-2026-12-16`
+- Worktree: `C:\Users\mssha\projects\published\competitive-shelf-intelligence-improve-2026-12-16`
+
+**Needs you:**
+1. Re-vendor lailara-frame v1.5.1. The vendored `app/assets/lailara-frame.css` is v1.5.0 and `source-sans-3-latin(-ext).woff2` report usWeightClass 200, so body text renders ExtraLight. Recommendation: re-vendor CSS and fonts from reference/lailara-frame.
+2. engagement-template's client-mode.yml carries the same stale v0.2.1 comment, repo-level secret hint and `MsShawnP/lailara-engagement` URL. Recommendation: fix at the source, then re-copy.
+3. Merge `claude/improve-2026-12-16`: fly-deploy.yml deploys on push to main, so merging redeploys the live demo. Recommendation: merge; the deployed code changes only the empty-DB path.
+
+**Next:**
+1. Add a CI job that runs the full suite (`pip install -r requirements-dev.txt`, `python -m pytest`).
+2. base.py: stop Playwright when `__enter__` fails after `sync_playwright().start()`.

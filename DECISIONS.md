@@ -90,7 +90,7 @@ Each entry:
 - **Why:** Dash requires all callbacks to have at least one Input. Using a single shared Store as the "page loaded" signal prevents duplicating `dcc.Interval` or `dcc.Location` wiring in every tab module, and keeps each tab module independent of layout IDs outside its own scope.
 - **Scope:** All five tab `register_callbacks()` functions.
 
-### 2026-05-28 — WalmartScraper transport priority: ScraperAPI → camoufox → Google Shopping → plain Playwright
+### ~~2026-05-28 — WalmartScraper transport priority: ScraperAPI → camoufox → Google Shopping → plain Playwright~~ (superseded 2026-12-16, below)
 - **Why:** ScraperAPI removed its free tier ($49/month minimum). camoufox (Firefox stealth) added as transport 2; Google Shopping requests fallback added as transport 3. Neither camoufox nor Google Shopping work from data center IPs (Fly.io, AWS, etc.) — both are still blocked at the IP layer. Plain Playwright remains as transport 4 for fixture tests only.
 - **Scope:** `src/scrapers/walmart.py`
 - **Do not:** Expect camoufox or Google Shopping to return real data from any hosted environment without a residential proxy. For a paying client, set `SCRAPERAPI_KEY` (transport 1 activates) or add a `PROXY_URL` residential proxy.
@@ -134,6 +134,21 @@ Each entry:
 - **Scope:** `app/` only. The database, `config/products.yaml`, the loaders and the scrapers still hold source names because the scraper needs real targets. Client mode is untouched: a client sees their own data under real names.
 - **Do not:** Draw a `brand_name`, `product_name` or `retailer` value that has not passed through `app/anonymize.py`. `tests/test_anonymize.py` enforces this.
 - **Names:** screened by web search, recorded in `docs/name-screen.md`. Not a trademark clearance.
+
+### 2026-12-16 — WalmartScraper transport priority: ScraperAPI → camoufox → plain Playwright
+- **Why:** The Google Shopping module was deleted on 2026-05-28 but `fetch_product` still imported it, so any scrape without `SCRAPERAPI_KEY` and a working camoufox crashed with `ModuleNotFoundError` (2026-09-23 audit). Plain Playwright is the remaining transport; from a data-center IP Walmart blocks it, which raises `BlockDetectedError` and `scrape.py` stops the run cleanly. A failed camoufox launch first stops the Playwright that `Camoufox.__enter__` already started.
+- **Scope:** `src/scrapers/walmart.py`. Supersedes the 2026-05-28 transport entry.
+- **Do not:** Expect real Walmart data without `SCRAPERAPI_KEY` or a residential `PROXY_URL`; the 2026-05-28 caveat still holds for camoufox and plain Playwright.
+
+### 2026-12-16 — Windowed dashboard queries catch the no-anchor error
+- **Why:** `_date_cutoff` raises when there is no `scraped_date` to anchor on, by design (no wall clock). Its five callers in `app/data.py` called it outside their `try`, so an empty or unreachable DB raised into the Dash callback. The call moved inside the existing `try`, which logs with `logger.exception` and returns the empty value. The broad `except Exception` is pre-existing; narrowing it is a separate change (FAILURES 2026-05-28 records that it once hid real query bugs).
+- **Scope:** `get_promo_events`, `get_promo_summary`, `get_oos_events`, `get_cinderhaven_oos_exposure`, `get_review_trends`.
+
+### 2026-12-16 — Safe defaults taken for the owner during the /improve batch
+- **Vendored lailara-frame v1.5.0 left as is.** Its Source Sans regular files report weight 200 (fixed upstream in v1.5.1). Vendored copies change only at their source; re-vendoring is the owner's call (HANDOFF, Needs you).
+- **client-mode.yml comments fixed in place; install URL left.** The file is copied from engagement-template. The version comment and the repo-level secret hint were wrong here and harmless to fix; the `MsShawnP/lailara-engagement` URL works through GitHub's redirect and should change at the source.
+- **No full-suite CI job added.** CI runs the golden and client-mode tests only (10 of 138). Adding a job needs the full requirements on the runner and can't be verified without a push; logged as next work.
+- **Secrets scan findings treated as placeholders.** gitleaks flags the `.env.example` sample connection string and the fake key in `tests/scrapers/test_walmart.py`; both are placeholders. Nothing rotated.
 
 ## Reversed / Superseded
 

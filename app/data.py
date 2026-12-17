@@ -171,8 +171,8 @@ def get_latest_price_per_oz() -> pd.DataFrame:
 def get_promo_events(days: int = 30) -> pd.DataFrame:
     """All promo events (badge or price-drop) within the date window."""
     from app.db import get_conn
-    cutoff = _date_cutoff(days)
     try:
+        cutoff = _date_cutoff(days)
         with get_conn() as conn:
             return pd.read_sql(
                 """
@@ -204,8 +204,8 @@ def get_promo_events(days: int = 30) -> pd.DataFrame:
 def get_promo_summary(days: int = 30) -> pd.DataFrame:
     """Aggregate promo event count and avg depth per brand/retailer."""
     from app.db import get_conn
-    cutoff = _date_cutoff(days)
     try:
+        cutoff = _date_cutoff(days)
         with get_conn() as conn:
             return pd.read_sql(
                 """
@@ -245,8 +245,8 @@ def get_promo_summary(days: int = 30) -> pd.DataFrame:
 def get_oos_events(days: int = 30) -> pd.DataFrame:
     """All OOS events within the date window."""
     from app.db import get_conn
-    cutoff = _date_cutoff(days)
     try:
+        cutoff = _date_cutoff(days)
         with get_conn() as conn:
             return pd.read_sql(
                 """
@@ -281,8 +281,8 @@ def get_cinderhaven_oos_exposure(days: int = 30) -> dict:
         estimate lost revenue instead of charging a whole day per single-SKU OOS.
     """
     from app.db import get_conn
-    cutoff = _date_cutoff(days)
     try:
+        cutoff = _date_cutoff(days)
         with get_conn() as conn:
             cur = conn.cursor()
             cur.execute(
@@ -383,8 +383,8 @@ def get_assortment_changes() -> pd.DataFrame:
 def get_review_trends(days: int = 30) -> pd.DataFrame:
     """Star rating and review count per brand per date."""
     from app.db import get_conn
-    cutoff = _date_cutoff(days)
     try:
+        cutoff = _date_cutoff(days)
         with get_conn() as conn:
             return pd.read_sql(
                 """

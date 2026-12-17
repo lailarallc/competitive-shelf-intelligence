@@ -200,3 +200,17 @@ IPs, transparent to our HTML parsing code.
 **Status:** Resolved. Always deploy code changes before reseeding via SSH.
 
 **Tags:** fly-io, deploy-order, reseed, ssh
+
+---
+
+### 2026-12-16 — First Walmart fallback fix leaked camoufox's Playwright
+
+**Attempted:** On a failed camoufox launch, drop the half-built `_camoufox_cm` attribute and fall back to `BaseProductScraper.__enter__`.
+
+**Why it didn't work:** `Camoufox.__enter__` starts sync Playwright before it launches Firefox. Dropping the context without calling its `__exit__` left that Playwright running, and a second `sync_playwright().start()` on the same thread raises. The unit test passed because its fake camoufox started nothing. Caught by ce-code-review (correctness reviewer).
+
+**What we tried instead:** Call the context's `__exit__` (safe when no browser launched) before falling back. The test's fake now models start-then-fail and asserts the cleanup runs before the fallback.
+
+**Status:** Resolved (commit 30d50b6).
+
+**Tags:** camoufox, playwright, context-manager, fallback, test-fakes

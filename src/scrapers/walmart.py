@@ -59,13 +59,9 @@ class WalmartScraper(BaseProductScraper):
     Transport selection priority:
       1. SCRAPERAPI_KEY set  → HTTP via ScraperAPI (production, handles anti-bot)
       2. camoufox installed  → Firefox-based stealth browser (free, no key needed)
-      3. Google Shopping     → price-only fallback via Google search (demo/dev)
-      4. plain Playwright    → fixture tests only; blocked by Walmart in production
+      3. plain Playwright    → last resort; Walmart blocks it from data-center IPs,
+                               which surfaces as BlockDetectedError and stops the run
     """
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._use_google_shopping = False
 
     def __enter__(self) -> "WalmartScraper":
         if os.getenv("SCRAPERAPI_KEY"):
@@ -85,13 +81,20 @@ class WalmartScraper(BaseProductScraper):
                 logger.info("WalmartScraper: using camoufox (Firefox stealth)")
                 return self
             except Exception as exc:
-                logger.warning("camoufox launch failed (%s) — falling back to Google Shopping", exc)
-                self._use_google_shopping = True
-                return self
-        # Neither ScraperAPI nor camoufox — use Google Shopping as the price-only demo fallback
-        logger.info("WalmartScraper: no ScraperAPI key or camoufox — using Google Shopping fallback")
-        self._use_google_shopping = True
-        return self
+                logger.warning("camoufox launch failed (%s) — falling back to plain Playwright", exc)
+                # Camoufox.__enter__ starts sync Playwright before launching Firefox, so a
+                # failed launch leaves it running; stop it, or the plain-Playwright start
+                # below raises. Then drop the context so __exit__ closes our Playwright.
+                try:
+                    self._camoufox_cm.__exit__(None, None, None)
+                except Exception:
+                    logger.warning("camoufox cleanup after failed launch also failed", exc_info=True)
+                del self._camoufox_cm
+        # Neither ScraperAPI nor a working camoufox. The Google Shopping fallback was
+        # deleted on 2026-05-28 (FAILURES.md: it returns a JS-only shell), so use plain
+        # Playwright; a Walmart block then raises BlockDetectedError and stops the run.
+        logger.info("WalmartScraper: no ScraperAPI key or camoufox — using plain Playwright")
+        return super().__enter__()
 
     def __exit__(self, *args) -> None:
         if hasattr(self, "_camoufox_cm"):
@@ -99,7 +102,7 @@ class WalmartScraper(BaseProductScraper):
                 self._camoufox_cm.__exit__(*args)
             except Exception:
                 pass
-        elif not os.getenv("SCRAPERAPI_KEY") and not self._use_google_shopping:
+        elif not os.getenv("SCRAPERAPI_KEY"):
             super().__exit__(*args)
 
     def fetch_product(self, url: str, retailer_id: str) -> ScrapedProduct:
@@ -115,15 +118,6 @@ class WalmartScraper(BaseProductScraper):
             product = self._fetch_via_scraperapi(url, retailer_id)
         elif hasattr(self, "_camoufox_browser"):
             product = self._fetch_via_camoufox(url, retailer_id)
-        elif self._use_google_shopping:
-            from src.scrapers.google_shopping import fetch_walmart_price_via_google
-            # Extract a human-readable name from the Walmart URL slug (/ip/Name/ID)
-            parts = url.rstrip("/").split("/")
-            slug_name = parts[-2] if len(parts) >= 3 and parts[-1].isdigit() else retailer_id
-            name_hint = slug_name.replace("-", " ")
-            product = fetch_walmart_price_via_google(
-                name_hint, retailer_id, url, self.rate_limit_secs
-            )
         else:
             page = self.fetch_page(url)
             try:
