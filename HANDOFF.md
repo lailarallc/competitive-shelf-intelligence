@@ -269,3 +269,15 @@ Part 3 — Bug fixes found during verification:
 **Next:** Nothing open from this change.
 
 ---
+
+## 2026-12-20 16:48
+
+**What changed:** lailara-frame re-vendored at v1.5.2: body text no longer ExtraLight (PR #10, 1016760)
+
+**Why:** OPEN-ITEMS #34; resolves HANDOFF needs-you 1 (2026-12-16).
+
+**State:** Deployed. Live CSS and both Source Sans regular faces hash-match the tag; Source Sans 3 400 loads; no sideways scroll at 375; 1440 checked.
+
+**Next:** Nothing open from this change.
+
+---
