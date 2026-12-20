@@ -1,10 +1,24 @@
 /*
- * lailara-frame.css — v1.5.0
+ * lailara-frame.css — v1.5.2
  * Brand frame and layout kit for Lailara LLC tools.
  * Every lailarallc.com subdomain tool includes this file.
  *
  * Source of truth: LAILARA_DESIGN_SYSTEM.md v2 (May 2026)
  * Live-site reference: lailarallc.com globals.css (max-width 1200px, nav 80px)
+ *
+ * v1.5.2 - Menu highlight (2026-12-18). The header wordmark's hover color is
+ * Hong Kong-25, not Red-42: owner ruling, LAILARA_DESIGN_SYSTEM.md § Navigation
+ * Patterns. The red token comment now names the delete-button fill exception. No
+ * token value or class name change.
+ *
+ * v1.5.1 - Font-weight fix (2026-08-26). fonts/source-sans-3-latin.woff2 and
+ * fonts/source-sans-3-latin-ext.woff2 were ExtraLight (usWeightClass 200)
+ * outlines shipped under the font-weight: 400 @font-face declarations, so all
+ * body text rendered a weight too light on every consumer of this kit. Replaced
+ * with correct 400-weight cuts (same unicode-range subset). No CSS/selector
+ * change - fonts-only patch. Guarded by tests/test_font_weights.py, which parses
+ * the @font-face blocks and asserts every woff2's usWeightClass matches its
+ * declared weight, so a mislabeled or byte-copied face can never ship again.
  *
  * v1.5.0 - Measure alignment (2026-08-26). A content column now has ONE shared
  * right edge: --ll-content-measure (aliases --ll-body-max-width, 720px) and the
@@ -135,7 +149,7 @@
   /* Canvas — warm off-white brand signature */
   --ll-canvas:         #f5f3ee;
 
-  /* Brand red — text and 1px rules only, never a background fill */
+  /* Brand red: text and 1px rules only. One named exception: Red-42 fills delete buttons */
   --ll-red-95:         #fce8e7;
   --ll-red-85:         #f4b3b1;
   --ll-red-70:         #ee8880;
@@ -165,7 +179,7 @@
   --ll-hk-55:          #35b595;
   --ll-hk-45:          #1fa282;
   --ll-hk-35:          #158f75;  /* Lailara default */
-  --ll-hk-25:          #0e6e5a;
+  --ll-hk-25:          #0e6e5a;  /* menu highlights, small labels on light */
   --ll-hk-20:          #0c6552;
   --ll-hk-15:          #0a5c4b;
   --ll-hk-5:           #063d32;
@@ -329,7 +343,7 @@ body {
 }
 
 .lailara-wordmark:hover {
-  color: var(--ll-red-42);
+  color: var(--ll-hk-25);
   text-decoration: none;
 }
 

@@ -145,7 +145,7 @@ Each entry:
 - **Scope:** `get_promo_events`, `get_promo_summary`, `get_oos_events`, `get_cinderhaven_oos_exposure`, `get_review_trends`.
 
 ### 2026-12-16 — Safe defaults taken for the owner during the /improve batch
-- **Vendored lailara-frame v1.5.0 left as is.** Its Source Sans regular files report weight 200 (fixed upstream in v1.5.1). Vendored copies change only at their source; re-vendoring is the owner's call (HANDOFF, Needs you).
+- ~~**Vendored lailara-frame v1.5.0 left as is.** Its Source Sans regular files report weight 200 (fixed upstream in v1.5.1). Vendored copies change only at their source; re-vendoring is the owner's call (HANDOFF, Needs you).~~ Superseded 2026-12-20, below.
 - **client-mode.yml comments fixed in place; install URL left.** The file is copied from engagement-template. The version comment and the repo-level secret hint were wrong here and harmless to fix; the `MsShawnP/lailara-engagement` URL works through GitHub's redirect and should change at the source.
 - **No full-suite CI job added.** CI runs the golden and client-mode tests only (10 of 138). Adding a job needs the full requirements on the runner and can't be verified without a push; logged as next work.
 - **Secrets scan findings treated as placeholders.** gitleaks flags the `.env.example` sample connection string and the fake key in `tests/scrapers/test_walmart.py`; both are placeholders. Nothing rotated.
@@ -156,3 +156,8 @@ When a decision is overturned:
 1. Strike through the original entry above (don't delete)
 2. Add a new entry below with the replacement decision
 3. Note the link in both directions
+
+### 2026-12-20 — lailara-frame re-vendored at v1.5.2 (OPEN-ITEMS #34)
+- **Decision:** `app/assets/lailara-frame.css` and all eight fonts now match lailara-frame tag v1.5.2 byte for byte (only the CSS and the two Source Sans regular faces changed).
+- **Why:** v1.5.0's Source Sans regular files were weight-200 outlines declared as 400, so body text rendered ExtraLight; v1.5.1 fixed them. v1.5.2 adds the owner's Hong Kong-25 header hover. Owner approved the batch item.
+- **Do not:** edit the vendored copies here; change them in lailara-frame and re-vendor.
