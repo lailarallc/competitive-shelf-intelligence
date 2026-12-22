@@ -36,6 +36,17 @@ def _public_names(fn):
     return wrapper
 
 
+def _has_data(result) -> bool:
+    """Cache filter: a failed read returns None, an empty frame or a dict of
+    blanks. Caching it would keep the tab blank for the whole TTL, so the next
+    call retries. A true zero is retried too, at the cost of one query."""
+    if isinstance(result, pd.DataFrame):
+        return not result.empty
+    if isinstance(result, dict):
+        return any(result.values())
+    return result is not None
+
+
 def init_cache(server) -> None:
     cache_dir = os.environ.get("CACHE_DIR", "/cache")
     try:
@@ -52,7 +63,7 @@ def init_cache(server) -> None:
         })
 
 
-@cache.memoize(timeout=3600)
+@cache.memoize(timeout=3600, response_filter=_has_data)
 def _max_scraped_date() -> Optional[date]:
     """The most recent scraped_date present in the data.
 
@@ -102,7 +113,7 @@ def _date_cutoff(days: int, anchor: Optional[date] = None) -> Optional[date]:
 # Shared: last scraped indicator (R15)
 # ------------------------------------------------------------------
 
-@cache.memoize(timeout=300)
+@cache.memoize(timeout=300, response_filter=_has_data)
 def get_last_scraped() -> dict:
     """Return the most recent completed scrape run info."""
     from app.db import get_conn
@@ -131,7 +142,7 @@ def get_last_scraped() -> dict:
 # Price Positioning tab (R17)
 # ------------------------------------------------------------------
 
-@cache.memoize(timeout=3600)
+@cache.memoize(timeout=3600, response_filter=_has_data)
 @_public_names
 def get_latest_price_per_oz() -> pd.DataFrame:
     """Most recent price_per_oz per listing (all retailers)."""
@@ -166,7 +177,7 @@ def get_latest_price_per_oz() -> pd.DataFrame:
 # Promo Activity tab (R18–R19)
 # ------------------------------------------------------------------
 
-@cache.memoize(timeout=3600)
+@cache.memoize(timeout=3600, response_filter=_has_data)
 @_public_names
 def get_promo_events(days: int = 30) -> pd.DataFrame:
     """All promo events (badge or price-drop) within the date window."""
@@ -199,7 +210,7 @@ def get_promo_events(days: int = 30) -> pd.DataFrame:
         return pd.DataFrame()
 
 
-@cache.memoize(timeout=3600)
+@cache.memoize(timeout=3600, response_filter=_has_data)
 @_public_names
 def get_promo_summary(days: int = 30) -> pd.DataFrame:
     """Aggregate promo event count and avg depth per brand/retailer."""
@@ -240,7 +251,7 @@ def get_promo_summary(days: int = 30) -> pd.DataFrame:
 # OOS Tracker tab (R20–R21)
 # ------------------------------------------------------------------
 
-@cache.memoize(timeout=3600)
+@cache.memoize(timeout=3600, response_filter=_has_data)
 @_public_names
 def get_oos_events(days: int = 30) -> pd.DataFrame:
     """All OOS events within the date window."""
@@ -269,7 +280,7 @@ def get_oos_events(days: int = 30) -> pd.DataFrame:
         return pd.DataFrame()
 
 
-@cache.memoize(timeout=3600)
+@cache.memoize(timeout=3600, response_filter=_has_data)
 def get_cinderhaven_oos_exposure(days: int = 30) -> dict:
     """Own-brand OOS exposure, prorated by SKU share.
 
@@ -320,7 +331,7 @@ def get_cinderhaven_oos_exposure(days: int = 30) -> dict:
 # Assortment Monitor tab (R22)
 # ------------------------------------------------------------------
 
-@cache.memoize(timeout=3600)
+@cache.memoize(timeout=3600, response_filter=_has_data)
 @_public_names
 def get_assortment_changes() -> pd.DataFrame:
     """Products new or absent comparing latest vs prior scrape run."""
@@ -378,7 +389,7 @@ def get_assortment_changes() -> pd.DataFrame:
 # Review Pulse tab (R23)
 # ------------------------------------------------------------------
 
-@cache.memoize(timeout=3600)
+@cache.memoize(timeout=3600, response_filter=_has_data)
 @_public_names
 def get_review_trends(days: int = 30) -> pd.DataFrame:
     """Star rating and review count per brand per date."""
