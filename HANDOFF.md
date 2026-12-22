@@ -293,3 +293,15 @@ Part 3 — Bug fixes found during verification:
 **Next:** Nothing open from this change.
 
 ---
+
+## 2026-12-22 12:01
+
+**What changed:** dead database connections are replaced on checkout, and a failed read is never cached (PR #14, 5f2276f)
+
+**Why:** The app sleeps when idle and its open database connections die. The first visit after that could show empty tabs, and the empty result was then cached. Same bug as production-demand-forecast.
+
+**State:** Deployed. New tests: 11 of 12 failed on the old code; full suite 140 passed, 10 skipped. All 5 tabs unchanged at 1440 and 375. Wake test: suspended 34 minutes (another visit woke it mid-test), then every tab filled, and the log shows one dead connection discarded and no failed read. The scraper's own pool in src/db.py is unchanged.
+
+**Next:** Nothing open from this change.
+
+---
