@@ -3,8 +3,12 @@
 Runs only when CSI_TEST_DATABASE_URL names a scratch database: each test drops and rebuilds its public schema.
 The real brands are stood in for by invented ones, hashed the same way, so this public file names none.
 
-    docker run -d --rm --name csi-test-pg -e POSTGRES_PASSWORD=<pick one> -p 55499:5432 postgres:16-alpine
-    then set CSI_TEST_DATABASE_URL to that container's URL (user postgres, port 55499) and run this file.
+With PostgreSQL 17's bin folder on PATH:
+
+    initdb -D ~/pgdata/csi-test -U postgres --auth=trust -E UTF8 --locale=C
+    pg_ctl -D ~/pgdata/csi-test -o "-p 55499 -c listen_addresses=127.0.0.1" -l ~/pgdata/csi-test.log -w start
+    CSI_TEST_DATABASE_URL="host=127.0.0.1 port=55499 dbname=postgres user=postgres" python -m pytest tests/test_owner_rename_live_brands.py
+    pg_ctl -D ~/pgdata/csi-test stop
 """
 from __future__ import annotations
 
