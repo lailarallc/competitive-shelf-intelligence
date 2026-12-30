@@ -79,7 +79,7 @@ def _build_table(df: pd.DataFrame) -> dag.AgGrid:
             {"field": "Status", "flex": 1.5, "minWidth": 140, "sortable": True,
              "cellStyle": {"styleConditions": [
                  {"condition": "params.value === 'New Entry'",
-                  "style": {"backgroundColor": "#e4f5f0", "color": TEAL, "fontWeight": "600"}},
+                  "style": {"backgroundColor": "#e1ede8", "color": TEAL, "fontWeight": "600"}},
                  {"condition": "params.value === 'Possible Delist'",
                   "style": {"backgroundColor": "#fce8e7", "color": RED, "fontWeight": "600"}},
              ]}},

@@ -31,9 +31,9 @@ CHICAGO_LT  = "#8e9ad0"   # Chicago-70 — chart light pair
 # ============================================================
 # Hong Kong sequential teal (magnitude-ranked data)
 # ============================================================
-TEAL        = "#158f75"   # HK-35 — Lailara default teal
-HK_DARK     = "#0a5c4b"   # HK-15
-HK_LIGHT    = "#6dcdb5"   # HK-70
+TEAL        = "#00775a"   # HK-35 — Lailara default evergreen
+HK_DARK     = "#134838"   # HK-15
+HK_LIGHT    = "#91bbaa"   # HK-70
 
 # ============================================================
 # Retailer-specific colors for this project
@@ -41,12 +41,12 @@ HK_LIGHT    = "#6dcdb5"   # HK-70
 COLOR_MASS_SITE = CHICAGO    # Chicago-20 navy
 COLOR_MARKETPLACE = TEAL      # HK-35 teal
 COLOR_OOS     = "#ee8880"   # Red-70 tint — OOS heatmap fill (red #cc100a is ink, never a fill)
-COLOR_PROMO   = "#ee8a2a"   # SG-55 orange — promo events
+COLOR_PROMO   = "#3a8fd0"   # Sky-55 sky blue — promo events
 
 # ============================================================
 # Typography
 # ============================================================
-FONT_SERIF  = "'Playfair Display', Georgia, 'Times New Roman', serif"
+FONT_SERIF  = "'Source Serif 4', Georgia, 'Times New Roman', serif"
 FONT_SANS   = "'Source Sans 3', 'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif"
 
 # ============================================================
@@ -66,12 +66,12 @@ OWN_BRAND = "Cinderhaven"
 CHART_PALETTE = [
     "#1f2e7a",  # Chicago-20
     "#8e9ad0",  # Chicago-70
-    "#0c6552",  # HK-20
-    "#6dcdb5",  # HK-70
-    "#7e1f34",  # Tokyo-20
-    "#e68a9a",  # Tokyo-70
-    "#7a3d10",  # SG-20
-    "#f6b97c",  # SG-70
+    "#195947",  # HK-20
+    "#91bbaa",  # HK-70
+    "#6f1037",  # Tokyo-20
+    "#ee91ab",  # Tokyo-70
+    "#024671",  # Sky-20
+    "#89c4f8",  # Sky-70
     "#8e0b07",  # Red-20
     "#ee8880",  # Red-70
 ]
