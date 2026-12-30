@@ -51,7 +51,9 @@ def demo_data_banner() -> html.Div:
                 "assortment changes shown here are a synthetic dataset, "
                 "not live scraped figures. Competitor brand names are invented "
                 "and the two retailer sites are shown as role labels. The scraper "
-                "is built and tested on saved pages. It is not running on this demo.",
+                "is built and tested on saved pages. It is not running on this demo. "
+                "Prices, promotions, out-of-stock days and listings are counted from "
+                "the saved snapshots. Lost revenue on the out-of-stock tab is estimated.",
                 style={"color": TEXT},
             ),
         ],
