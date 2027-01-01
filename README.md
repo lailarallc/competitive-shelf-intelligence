@@ -2,7 +2,7 @@
 
 Competitive pricing, promo, and out-of-stock monitoring for specialty food brands — the visibility of syndicated data (IRI/Nielsen) at a fraction of the cost.
 
-**Live:** https://competitive.lailarallc.com
+**Retired January 2027.** The code is kept for reference and is no longer updated. The live demo is off, and its address forwards to https://lailarallc.com/work.
 
 ## What it does
 

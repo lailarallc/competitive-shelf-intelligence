@@ -1,0 +1,50 @@
+name: Forward the old address
+
+# The demo is retired (owner, 2027-01-01). This puts a one-rule site on Cloudflare Pages that sends
+# every address on competitive.lailarallc.com to lailarallc.com/work.
+# It runs by hand only. "switch" moves the live address off the Fly app, so run it without "switch"
+# first and check https://competitive-forward.pages.dev. The old DNS records are printed before
+# they change, so they can be put back.
+on:
+  workflow_dispatch:
+    inputs:
+      switch:
+        description: "Move competitive.lailarallc.com to the forward"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: forward
+          path: forward
+
+  deploy:
+    needs: [pack]
+    uses: lailarallc/reusable-workflows/.github/workflows/pages-deploy.yml@3efbd38f22f2b9f9c805786a644b8711502c8779 # reusable-workflows main 2026-12-16 (PR 4)
+    with:
+      project_name: competitive-forward
+      artifact_name: forward
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  switch:
+    if: inputs.switch
+    needs: [deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Point the address at the forward
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 scripts/point_address_at_forward.py
