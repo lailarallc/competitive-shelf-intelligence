@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
-  workflow_call: # fly-deploy.yml runs this before it ships
+  workflow_call:
 
 permissions:
   contents: read
