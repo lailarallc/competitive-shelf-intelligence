@@ -1,3 +1,5 @@
+Archived January 2027. The figures here come from the earlier Cinderhaven data and are no longer updated. The current figures are on lailarallc.com.
+
 # Competitive Shelf Intelligence
 
 Competitive pricing, promo, and out-of-stock monitoring for specialty food brands — the visibility of syndicated data (IRI/Nielsen) at a fraction of the cost.
